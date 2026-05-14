@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>RegexTutor — Aprenda Regex passo a passo</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="rainbow-bar" aria-hidden="true"></div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <h1>RegexTutor</h1>
+      <p class="subtitle">
+        Uma regex é um padrão que ajuda a encontrar pedaços de texto.
+        Aqui você monta o padrão, cola um texto e vê, em tempo real, o que ele encontra
+        — com uma explicação em português abaixo.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-licoes">
+      <p class="step-label">Aprenda regex passo a passo</p>
+      <p class="help">Oito lições coloridas com exemplos prontos. Use as setas, os pontinhos, as teclas <kbd>←</kbd> <kbd>→</kbd> ou arraste para navegar.</p>
+
+      <div class="carrossel" id="carrossel">
+        <div class="carrossel-progresso">
+          <span class="carrossel-contagem">Lição <strong id="licao-atual">1</strong> de <span id="licao-total">8</span></span>
+          <div class="carrossel-barra" aria-hidden="true">
+            <div class="carrossel-barra-fill" id="licao-barra-fill"></div>
+          </div>
+        </div>
+
+        <div class="carrossel-palco">
+          <button class="carrossel-nav carrossel-nav-prev" type="button" id="licao-prev" aria-label="Lição anterior">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="carrossel-wrapper">
+            <div class="carrossel-trilha" id="licoes-trilha"></div>
+          </div>
+
+          <button class="carrossel-nav carrossel-nav-next" type="button" id="licao-next" aria-label="Próxima lição">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="carrossel-dots" id="licao-dots" role="tablist" aria-label="Selecionar lição"></div>
+      </div>
+
+      <p class="licoes-link"><a href="#editor">Pular direto para o editor</a></p>
+    </section>
+
+    <section class="section" id="editor">
+      <p class="step-label"><span class="step-num">1</span> Comece por um exemplo</p>
+      <p class="help">Clique em um exemplo para preencher tudo automaticamente, ou pule este passo e escreva o seu.</p>
+      <div class="examples" id="examples"></div>
+    </section>
+
+    <section class="section">
+      <p class="step-label"><span class="step-num">2</span> Sua expressão e seu texto</p>
+
+      <div class="input-row">
+        <div>
+          <label class="field-label" for="regex-input">O padrão (regex)</label>
+          <input id="regex-input" class="regex" type="text" spellcheck="false" autocomplete="off" placeholder="Ex.: \d+   (encontra números)" value="\b\w{4,}\b" />
+          <div class="regex-error" id="regex-error" aria-live="polite"></div>
+          <div class="compiled" id="compiled-regex"></div>
+
+          <div class="palette" id="palette" aria-label="Blocos para inserir na regex">
+            <span class="palette-label">Atalhos — clique para inserir:</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Opções (flags) — clique para ativar</label>
+          <div class="flags" id="flags-checkboxes"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="text-input">O texto onde procurar</label>
+          <textarea id="text-input" class="text" spellcheck="false" placeholder="Cole aqui o texto onde você quer procurar...">A regex tutor ensina padrões textuais de forma divertida.</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="step-label"><span class="step-num">3</span> O que você quer fazer?</p>
+      <p class="help">Os trechos achados já aparecem ao vivo abaixo. Use os botões para outras operações — dica: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> também encontra todos.</p>
+      <div class="actions">
+        <button id="btn-match" class="action primary" type="button" style="--i:0">
+          <span>Encontrar todos</span>
+          <span class="btn-sub">match()</span>
+        </button>
+        <button id="btn-test" class="action" type="button" style="--i:1">
+          <span>Existe algum?</span>
+          <span class="btn-sub">test()</span>
+        </button>
+        <button id="btn-exec" class="action" type="button" style="--i:2">
+          <span>Um por um</span>
+          <span class="btn-sub">exec()</span>
+        </button>
+        <button id="btn-exec-next" class="action" type="button" hidden style="--i:3">
+          <span>Próximo</span>
+          <span class="btn-sub">exec() →</span>
+        </button>
+        <button id="btn-replace" class="action" type="button" style="--i:4">
+          <span>Substituir</span>
+          <span class="btn-sub">replace()</span>
+        </button>
+        <button id="btn-split" class="action" type="button" style="--i:5">
+          <span>Dividir o texto</span>
+          <span class="btn-sub">split()</span>
+        </button>
+      </div>
+
+      <div id="replace-wrapper" hidden>
+        <label class="field-label" for="replace-input" style="margin-top:.4rem">
+          Trocar cada ocorrência por (use <code>$1</code>, <code>$2</code> para grupos; <code>$&amp;</code> para o match inteiro)
+        </label>
+        <input id="replace-input" class="replace" type="text" value="[$&]" />
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="step-label"><span class="step-num">4</span> Resultado e explicação</p>
+      <div class="results-grid">
+        <div>
+          <div class="result-head">
+            <h4 class="result-heading" style="margin:0">No texto</h4>
+            <div class="match-counter" id="match-counter" hidden>
+              <span class="counter-num" id="counter-num">0</span>
+              <span class="counter-label" id="counter-label">trechos</span>
+            </div>
+            <span class="live-pill" id="live-pill" title="A busca acontece automaticamente enquanto você digita.">ao vivo</span>
+          </div>
+          <div id="result-card"></div>
+          <div id="result-detail"></div>
+        </div>
+        <div>
+          <h3 class="panel-heading">Anatomia da regex</h3>
+          <div id="anatomy"></div>
+          <h3 class="panel-heading">Explicação</h3>
+          <div id="explanation"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Tudo roda no seu navegador. Nada é enviado a servidores.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
